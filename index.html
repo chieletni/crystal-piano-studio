@@ -1227,7 +1227,7 @@
 
   function initAudio() {
     if (audioCtx) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(console.warn);
       return;
     }
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1260,8 +1260,14 @@
     wetGain.connect(convolver);
     convolver.connect(masterGain);
     masterGain.connect(analyser);
+    // Direct audible output; recording runs on a separate silent branch.
+    analyser.connect(audioCtx.destination);
     analyser.connect(scriptRecorder);
-    scriptRecorder.connect(audioCtx.destination);
+    const recorderMute = audioCtx.createGain();
+    recorderMute.gain.value = 0;
+    scriptRecorder.connect(recorderMute);
+    recorderMute.connect(audioCtx.destination);
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(console.warn);
 
     updateReverbMix();
   }
