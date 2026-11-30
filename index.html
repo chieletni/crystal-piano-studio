@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CRYSTAL PIANO STUDIO — Harmonic Light & Finger Guidance System</title>
+<style>
+  :root {
+    --bg-deep: #060913;
+    --bg-panel: rgba(14, 21, 40, 0.72);
+    --bg-glass: rgba(255, 255, 255, 0.06);
+    --border-glass: rgba(255, 255, 255, 0.14);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --cold-accent: #38bdf8;
+    --warm-accent: #fb7185;
+    --gold-accent: #fbbf24;
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    background: radial-gradient(circle at 20% 15%, #111c3a 0%, #070b17 48%, #04060d 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Ambient Aurora & Sunset Background Orbs */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatOrb 16s ease-in-out infinite alternate;
+  }
+  .orb-cold {
+    width: 42vw;
+    height: 42vw;
+    top: -10%;
+    left: -8%;
+    background: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6);
+  }
+  .orb-warm {
+    width: 42vw;
+    height: 42vw;
+    bottom: -10%;
+    right: -8%;
+    background: linear-gradient(135deg, #f43f5e, #f97316, #eab308);
+    animation-delay: -8s;
+  }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(3%, 4%) scale(1.08); }
+  }
+
+  /* Rainbow Flow Keyframes */
+  @keyframes coldRainbowFlow {
+    0%   { background-position: 0% 50%; filter: hue-rotate(0deg) brightness(1.08); }
+    50%  { background-position: 100% 50%; filter: hue-rotate(24deg) brightness(1.16); }
+    100% { background-position: 0% 50%; filter: hue-rotate(0deg) brightness(1.08); }
+  }
+  @keyframes warmRainbowFlow {
+    0%   { background-position: 0% 50%; filter: hue-rotate(0deg) brightness(1.08); }
+    50%  { background-position: 100% 50%; filter: hue-rotate(-22deg) brightness(1.16); }
+    100% { background-position: 0% 50%; filter: hue-rotate(0deg) brightness(1.08); }
+  }
+  @keyframes pulseNext {
+    0%, 100% { opacity: 0.45; transform: scale(0.96); }
+    50% { opacity: 0.85; transform: scale(1.02); }
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  /* Top Header */
+  header.studio-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: var(--bg-panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .crystal-emblem {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.35), rgba(168,85,247,0.35), rgba(251,113,133,0.35));
+    border: 1px solid rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 12px rgba(255,255,255,0.25), 0 4px 14px rgba(56,189,248,0.25);
+  }
+  .brand-title h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background: linear-gradient(90deg, #7dd3fc, #e2e8f0 48%, #fda4af);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-title p {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .legend-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .dot-cold {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22d3ee, #3b82f6, #a855f7);
+    box-shadow: 0 0 8px #38bdf8;
+  }
+  .dot-warm {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f43f5e, #f97316, #facc15);
+    box-shadow: 0 0 8px #fb7185;
+  }
+  .midi-status {
+    color: #94a3b8;
+  }
+  .midi-status.connected {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  /* Control Deck Grid */
+  .control-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 10px;
+  }
+
+  .glass-card {
+    background: var(--bg-panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .card-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .row-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  select, input[type="number"] {
+    background: rgba(9, 14, 28, 0.85);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-md);
+    padding: 7px 10px;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select:focus, input[type="number"]:focus {
+    border-color: #38bdf8;
+  }
+  select.song-select {
+    width: 100%;
+    font-weight: 600;
+  }
+
+  button.btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-md);
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  button.btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+  }
+  button.btn:active {
+    transform: translateY(0);
+  }
+  button.btn.primary {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(99, 102, 241, 0.35));
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.2);
+  }
+  button.btn.primary.playing {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.4), rgba(245, 158, 11, 0.4));
+    border-color: rgba(251, 113, 133, 0.6);
+  }
+  button.btn.active-toggle {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: #38bdf8;
+    color: #e0f2fe;
+  }
+  button.btn.warm-toggle {
+    background: rgba(251, 113, 133, 0.24);
+    border-color: #fb7185;
+    color: #ffe4e6;
+  }
+  button.btn.rec-active {
+    background: rgba(239, 68, 68, 0.35);
+    border-color: #ef4444;
+    color: #fecaca;
+    animation: pulseNext 1.2s infinite;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    width: 100%;
+  }
+  .slider-group input[type="range"] {
+    flex: 1;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .slider-val {
+    min-width: 38px;
+    text-align: right;
+    color: var(--text-main);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Guidance & Waterfall Stage */
+  .stage-container {
+    background: var(--bg-panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  .guidance-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(7, 11, 24, 0.75);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .step-instruction {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge-hand {
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .badge-cold {
+    background: linear-gradient(135deg, rgba(6,182,212,0.3), rgba(139,92,246,0.3));
+    border: 1px solid rgba(56,189,248,0.55);
+    color: #bae6fd;
+  }
+  .badge-warm {
+    background: linear-gradient(135deg, rgba(244,63,94,0.3), rgba(245,158,11,0.3));
+    border: 1px solid rgba(251,113,133,0.55);
+    color: #fecdd3;
+  }
+
+  .instruction-text {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .song-meta-tip {
+    font-size: 0.76rem;
+    color: #cbd5e1;
+  }
+
+  .score-metrics {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .metric-box strong {
+    color: #38bdf8;
+    margin-left: 4px;
+  }
+
+  /* Canvas Waterfall & Spectrum */
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 185px;
+    background: linear-gradient(180deg, rgba(4, 7, 16, 0.92) 0%, rgba(11, 18, 36, 0.85) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  canvas#waterfallCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .judgment-toast {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    text-shadow: 0 0 14px rgba(255,255,255,0.6);
+  }
+  .judgment-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px);
+  }
+
+  /* Crystal Piano Keyboard Container */
+  .keyboard-scroll-area {
+    width: 100%;
+    overflow-x: auto;
+    padding: 10px 10px 14px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(6, 10, 20, 0.98));
+  }
+
+  .piano-bed {
+    position: relative;
+    min-width: 920px;
+    width: 100%;
+    height: 225px;
+    display: flex;
+    border-radius: 12px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.7);
+  }
+
+  /* White Crystal Keys */
+  .key-white {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    margin: 0 1.5px;
+    border-radius: 4px 4px 10px 10px;
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(226, 232, 240, 0.14) 55%,
+      rgba(255, 255, 255, 0.28) 100%);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-top: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      inset 0 -8px 14px rgba(255, 255, 255, 0.15),
+      inset 2px 0 6px rgba(255, 255, 255, 0.2),
+      0 6px 12px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 10px;
+    transition: transform 0.06s ease, box-shadow 0.12s ease;
+    z-index: 1;
+  }
+
+  .key-white::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 16%;
+    width: 24%;
+    height: 45%;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+
+  /* Black Crystal Keys */
+  .key-black {
+    position: absolute;
+    top: 4px;
+    width: 2.75%;
+    height: 61%;
+    transform: translateX(-50%);
+    border-radius: 3px 3px 8px 8px;
+    background: linear-gradient(180deg,
+      rgba(30, 41, 59, 0.88) 0%,
+      rgba(15, 23, 42, 0.94) 65%,
+      rgba(51, 65, 85, 0.85) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 2px 5px rgba(255, 255, 255, 0.25),
+      0 8px 16px rgba(0, 0, 0, 0.8);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 8px;
+    transition: transform 0.06s ease, box-shadow 0.12s ease;
+    z-index: 3;
+  }
+
+  .key-black::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 20%;
+    width: 22%;
+    height: 40%;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+
+  /* Pressed State */
+  .key-white.pressed, .key-black.pressed {
+    transform: translateY(3px) scaleY(0.99);
+  }
+  .key-black.pressed {
+    transform: translateX(-50%) translateY(3px) scaleY(0.99);
+  }
+
+  /* COLD RAINBOW ILLUMINATION (LEFT HAND) */
+  .key-white.glow-cold, .key-black.glow-cold,
+  .key-white.pressed-cold, .key-black.pressed-cold {
+    background: linear-gradient(160deg,
+      rgba(34, 211, 238, 0.82) 0%,
+      rgba(16, 185, 129, 0.78) 28%,
+      rgba(59, 130, 246, 0.86) 62%,
+      rgba(139, 92, 246, 0.88) 100%) !important;
+    background-size: 220% 220% !important;
+    animation: coldRainbowFlow 3.2s ease infinite;
+    border-color: #a5f3fc !important;
+    box-shadow:
+      0 0 22px rgba(34, 211, 238, 0.75),
+      0 0 38px rgba(99, 102, 241, 0.55),
+      inset 0 0 14px rgba(255, 255, 255, 0.65) !important;
+  }
+
+  /* WARM RAINBOW ILLUMINATION (RIGHT HAND) */
+  .key-white.glow-warm, .key-black.glow-warm,
+  .key-white.pressed-warm, .key-black.pressed-warm {
+    background: linear-gradient(160deg,
+      rgba(244, 63, 94, 0.85) 0%,
+      rgba(249, 115, 22, 0.84) 34%,
+      rgba(250, 204, 21, 0.84) 68%,
+      rgba(236, 72, 153, 0.86) 100%) !important;
+    background-size: 220% 220% !important;
+    animation: warmRainbowFlow 3.2s ease infinite;
+    border-color: #fed7aa !important;
+    box-shadow:
+      0 0 22px rgba(251, 113, 133, 0.78),
+      0 0 38px rgba(245, 158, 11, 0.55),
+      inset 0 0 14px rgba(255, 255, 255, 0.65) !important;
+  }
+
+  /* NEXT PREDICTIVE PRE-GLOW */
+  .key-white.next-cold, .key-black.next-cold {
+    box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.65), 0 0 14px rgba(56, 189, 248, 0.45);
+    border-color: rgba(125, 211, 252, 0.85);
+  }
+  .key-white.next-warm, .key-black.next-warm {
+    box-shadow: inset 0 0 16px rgba(251, 113, 133, 0.65), 0 0 14px rgba(251, 146, 60, 0.45);
+    border-color: rgba(253, 186, 116, 0.85);
+  }
+
+  /* Finger Guidance Badges on Keys */
+  .finger-badge {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 26px;
+    height: 26px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+    z-index: 5;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .key-black .finger-badge {
+    top: 8px;
+    min-width: 22px;
+    height: 22px;
+    font-size: 0.7rem;
+  }
+  .finger-badge.cold {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    border: 1.5px solid #bae6fd;
+  }
+  .finger-badge.warm {
+    background: linear-gradient(135deg, #e11d48, #d97706);
+    border: 1.5px solid #fef08a;
+  }
+
+  .next-tag {
+    position: absolute;
+    top: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.28);
+    animation: pulseNext 1.3s infinite;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .key-black .next-tag {
+    top: 33px;
+    font-size: 0.52rem;
+  }
+
+  .key-label-note {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    line-height: 1.1;
+    text-align: center;
+    pointer-events: none;
+  }
+  .key-black .key-label-note {
+    font-size: 0.56rem;
+    color: rgba(226, 232, 240, 0.85);
+  }
+  .key-label-pc {
+    margin-top: 3px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #94a3b8;
+    pointer-events: none;
+  }
+
+  /* Footer Guide */
+  .studio-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+  }
+  .finger-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .finger-legend span {
+    background: rgba(255,255,255,0.05);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .hidden-file-input {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .piano-bed {
+      height: 195px;
+    }
+    .canvas-wrapper {
+      height: 145px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orb orb-cold"></div>
+<div class="bg-orb orb-warm"></div>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="studio-header">
+    <div class="brand-area">
+      <div class="crystal-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#crystalGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="crystalGrad" x1="0" y1="0" x2="24" y2="24">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#fb7185"/>
+            </linearGradient>
+          </defs>
+          <polygon points="12 2 21 8.5 21 15.5 12 22 3 15.5 3 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="15.5"></line>
+          <polyline points="21 8.5 12 15.5 3 8.5"></polyline>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>CRYSTAL PIANO STUDIO</h1>
+        <p>Harmonic Rainbow Illumination &amp; Finger Guidance System</p>
+      </div>
+    </div>
+
+    <div class="legend-pills">
+      <span class="pill"><span class="dot-cold"></span> 左手 (L)：寒色レインボー発光</span>
+      <span class="pill"><span class="dot-warm"></span> 右手 (R)：暖色レインボー発光</span>
+      <span id="midiStatusBadge" class="pill midi-status">MIDI：未接続（自動検出対応）</span>
+    </div>
+  </header>
+
+  <!-- Control Deck -->
+  <section class="control-grid">
+    <!-- 1. Repertoire & Beyer Curriculum -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>1. 楽曲・保育士バイエル教則本</span>
+        <span id="songLevelTag" style="color:#7dd3fc;">初級・基礎</span>
+      </div>
+      <select id="songSelect" class="song-select" aria-label="練習曲を選択">
+        <optgroup label="【初級・基礎】まずは指番号に慣れる">
+          <option value="twinkle">きらきら星（右手 5指ポジション）</option>
+          <option value="mary">メリーさんのひつじ（右手 メロディ基礎）</option>
+        </optgroup>
+        <optgroup label="【保育士養成・バイエル教則本】実技試験・伴奏基礎">
+          <option value="beyer44" selected>バイエル 44番（旋律と手のポジション基礎）</option>
+          <option value="beyer60">バイエル 60番（右手旋律＋左手アルベルティ伴奏）</option>
+          <option value="beyer72">バイエル 72番（3拍子の美しいワルツと和音伴奏）</option>
+          <option value="beyer80">バイエル 80番（音階・指くぐりとリズム伴奏）</option>
+        </optgroup>
+        <optgroup label="【中級・両手アンサンブル】寒色×暖色ハーモニー">
+          <option value="ode">喜びの歌（ベートーヴェン／両手ハーモニー）</option>
+          <option value="canon">カノン（パッヘルベル／左手分散和音＋右手旋律）</option>
+        </optgroup>
+        <optgroup label="【上級・クラシック名曲】本格表現チャレンジ">
+          <option value="elise">エリーゼのために（ベートーヴェン）</option>
+          <option value="minute">仔犬のワルツ（ショパン）</option>
+        </optgroup>
+      </select>
+      <div class="row-wrap">
+        <button id="btnPlayPause" class="btn primary" style="flex:1;">▶ 練習スタート</button>
+        <button id="btnRestart" class="btn" title="最初からやり直す">↺ 最初へ</button>
+        <button id="btnDemoListen" class="btn" title="お手本演奏を聴く">♪ お手本</button>
+      </div>
+    </div>
+
+    <!-- 2. Practice Mode & Hand Isolation -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>2. 練習モード・片手／区間リピート</span>
+      </div>
+      <div class="row-wrap">
+        <button id="modeStepBtn" class="btn active-toggle" style="flex:1;">ステップ待機モード</button>
+        <button id="modeRealtimeBtn" class="btn" style="flex:1;">リアルタイム演奏</button>
+      </div>
+      <div class="row-wrap">
+        <button id="handBothBtn" class="btn active-toggle" style="flex:1;">両手 (L+R)</button>
+        <button id="handRightBtn" class="btn" style="flex:1;">右手のみ (暖色)</button>
+        <button id="handLeftBtn" class="btn" style="flex:1;">左手のみ (寒色)</button>
+      </div>
+      <div class="row-wrap" style="font-size:0.75rem; color:var(--text-muted); justify-content:space-between;">
+        <span>区間ループ(小節):</span>
+        <div class="row-wrap" style="gap:4px;">
+          <input type="number" id="loopStartBar" min="1" max="64" value="1" style="width:52px; padding:4px 6px;">
+          <span>〜</span>
+          <input type="number" id="loopEndBar" min="1" max="64" value="8" style="width:52px; padding:4px 6px;">
+          <button id="btnLoopToggle" class="btn" style="padding:4px 8px;">OFF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Crystal Sound Engine & Tempo -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>3. クリスタル音源・テンポ・残響</span>
+      </div>
+      <select id="presetSelect" aria-label="音源プリセット">
+        <option value="crystalGrand">クリスタル・グランド（透明感と豊かな倍音）</option>
+        <option value="musicBox">ガラス・オルゴール（繊細で澄んだ高音共鳴）</option>
+        <option value="warmEp">ウォーム・エレピ（優しく包み込む音色）</option>
+        <option value="auroraHarp">オーロラ・ハープ（幻想的な余韻と煌めき）</option>
+      </select>
+      <div class="slider-group">
+        <span>テンポ</span>
+        <input type="range" id="tempoSlider" min="0.25" max="1.5" step="0.05" value="1.0">
+        <span id="tempoVal" class="slider-val">1.00x</span>
+      </div>
+      <div class="slider-group">
+        <span>残響・音量</span>
+        <input type="range" id="reverbSlider" min="0" max="1" step="0.05" value="0.45">
+        <span id="reverbVal" class="slider-val">45%</span>
+      </div>
+    </div>
+
+    <!-- 4. Display Guides, MusicXML & WAV Recording -->
+    <div class="glass-card">
+      <div class="card-label">
+        <span>4. 鍵盤ガイド・MusicXML・録音</span>
+      </div>
+      <div class="row-wrap">
+        <button id="btnToggleNoteNames" class="btn active-toggle" style="flex:1;">音名 (ドレミ)</button>
+        <button id="btnTogglePcKeys" class="btn" style="flex:1;">PCキー表示</button>
+      </div>
+      <div class="row-wrap">
+        <button id="btnImportXml" class="btn" style="flex:1;">📂 XML読込</button>
+        <button id="btnExportXml" class="btn" style="flex:1;">💾 XML保存</button>
+        <input type="file" id="xmlFileInput" class="hidden-file-input" accept=".xml,.musicxml,text/xml">
+      </div>
+      <div class="row-wrap">
+        <button id="btnRecordToggle" class="btn" style="flex:1;">● 演奏を録音</button>
+        <button id="btnDownloadWav" class="btn" style="flex:1;" disabled>⬇ WAV書き出し</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Stage: Guidance Banner + Waterfall Canvas + Crystal Piano -->
+  <main class="stage-container">
+    <div class="guidance-banner">
+      <div class="step-instruction">
+        <span id="guideHandBadge" class="badge-hand badge-warm">準備完了</span>
+        <span id="guideMainText" class="instruction-text">光っているクリスタル鍵盤を押すと練習が始まります</span>
+        <span id="songDescText" class="song-meta-tip"></span>
+      </div>
+
+      <div class="score-metrics">
+        <div class="metric-box">進行:<strong id="metricProgress">0 / 0</strong></div>
+        <div class="metric-box">コンボ:<strong id="metricCombo">0</strong></div>
+        <div class="metric-box">精度:<strong id="metricAccuracy">100%</strong></div>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="waterfallCanvas"></canvas>
+      <div id="judgmentToast" class="judgment-toast">PERFECT!</div>
+    </div>
+
+    <div class="keyboard-scroll-area" id="keyboardScrollArea">
+      <div class="piano-bed" id="pianoBed" role="application" aria-label="クリスタルピアノ鍵盤"></div>
+    </div>
+  </main>
+
+  <!-- Footer Finger Legend -->
+  <footer class="studio-footer">
+    <div class="finger-legend">
+      <span><strong>指番号ガイド：</strong></span>
+      <span><strong>1</strong> = 親指</span>
+      <span><strong>2</strong> = 人差し指</span>
+      <span><strong>3</strong> = 中指</span>
+      <span><strong>4</strong> = 薬指</span>
+      <span><strong>5</strong> = 小指</span>
+    </div>
+    <div>
+      操作：画面タップ／マウスクリック／PCキーボード（Z〜M：左手域・Q〜P：右手域）／USB・Bluetooth MIDI鍵盤対応
+    </div>
+  </footer>
+</div>
+
+<script>
+/**
+ * CRYSTAL PIANO STUDIO
+ * Standalone WebAudio Polyphonic Engine + Crystal Rainbow Keyboard + Beyer & Classical Curriculum + MusicXML + WAV Recorder
+ */
+(function() {
+  'use strict';
+
+  /* =========================================================================
+     1. NOTE DEFINITIONS & KEYBOARD MAPPING (C3 = MIDI 48 to C6 = MIDI 84, 37 Keys)
+     ========================================================================= */
+  const MIDI_START = 48; // C3
+  const MIDI_END = 84;   // C6
+
+  const SOLFEGE_JA = ['ド', 'ド#', 'レ', 'レ#', 'ミ', 'ファ', 'ファ#', 'ソ', 'ソ#', 'ラ', 'ラ#', 'シ'];
+  const NOTE_EN    = ['C',  'C#', 'D',  'D#', 'E',  'F',   'F#',  'G',  'G#', 'A',  'A#', 'B'];
+
+  // Two-handed ergonomic QWERTY mapping
+  const PC_KEY_TO_MIDI = {
+    // Lower octave (Left Hand zone: C3 - B3)
+    'z': 48, 's': 49, 'x': 50, 'd': 51, 'c': 52, 'v': 53, 'g': 54, 'b': 55, 'h': 56, 'n': 57, 'j': 58, 'm': 59,
+    // Middle to Upper octave (Right Hand zone: C4 - E5)
+    'q': 60, '2': 61, 'w': 62, '3': 63, 'e': 64, 'r': 65, '5': 66, 't': 67, '6': 68, 'y': 69, '7': 70, 'u': 71,
+    'i': 72, '9': 73, 'o': 74, '0': 75, 'p': 76
+  };
+  const MIDI_TO_PC_KEY = {};
+  Object.entries(PC_KEY_TO_MIDI).forEach(([k, m]) => { MIDI_TO_PC_KEY[m] = k.toUpperCase(); });
+
+  function isBlackKey(midi) {
+    const n = midi % 12;
+    return n === 1 || n === 3 || n === 6 || n === 8 || n === 10;
+  }
+
+  function midiToLabel(midi) {
+    const pitchClass = midi % 12;
+    const octave = Math.floor(midi / 12) - 1;
+    return {
+      ja: SOLFEGE_JA[pitchClass],
+      en: NOTE_EN[pitchClass] + octave,
+      shortEn: NOTE_EN[pitchClass]
+    };
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  /* =========================================================================
+     2. CURRICULUM & REPERTOIRE DATA (Including Childcare Beyer Nos. 44, 60, 72, 80)
+     Note format: { t: startBeat, d: durationBeats, m: midi, h: 'L'|'R', f: 1..5 }
+     ========================================================================= */
+  const SONGS = {
+    twinkle: {
+      title: 'きらきら星',
+      level: '初級・基礎',
+      bpm: 96,
+      beatsPerBar: 4,
+      desc: 'まずは右手の基本ポジション（1番〜5番の指）で1音ずつ光のガイドを追いましょう。',
+      notes: [
+        {t:0,d:1,m:60,h:'R',f:1}, {t:1,d:1,m:60,h:'R',f:1}, {t:2,d:1,m:67,h:'R',f:5}, {t:3,d:1,m:67,h:'R',f:5},
+        {t:4,d:1,m:69,h:'R',f:5}, {t:5,d:1,m:69,h:'R',f:5}, {t:6,d:2,m:67,h:'R',f:4},
+        {t:8,d:1,m:65,h:'R',f:3}, {t:9,d:1,m:65,h:'R',f:3}, {t:10,d:1,m:64,h:'R',f:2}, {t:11,d:1,m:64,h:'R',f:2},
+        {t:12,d:1,m:62,h:'R',f:2}, {t:13,d:1,m:62,h:'R',f:2}, {t:14,d:2,m:60,h:'R',f:1},
+        {t:16,d:1,m:67,h:'R',f:5}, {t:17,d:1,m:67,h:'R',f:5}, {t:18,d:1,m:65,h:'R',f:4}, {t:19,d:1,m:65,h:'R',f:4},
+        {t:20,d:1,m:64,h:'R',f:3}, {t:21,d:1,m:64,h:'R',f:3}, {t:22,d:2,m:62,h:'R',f:2},
+        {t:24,d:1,m:67,h:'R',f:5}, {t:25,d:1,m:67,h:'R',f:5}, {t:26,d:1,m:65,h:'R',f:4}, {t:27,d:1,m:65,h:'R',f:4},
+        {t:28,d:1,m:64,h:'R',f:3}, {t:29,d:1,m:64,h:'R',f:3}, {t:30,d:2,m:62,h:'R',f:2},
+        {t:32,d:1,m:60,h:'R',f:1}, {t:33,d:1,m:60,h:'R',f:1}, {t:34,d:1,m:67,h:'R',f:5}, {t:35,d:1,m:67,h:'R',f:5},
+        {t:36,d:1,m:69,h:'R',f:5}, {t:37,d:1,m:69,h:'R',f:5}, {t:38,d:2,m:67,h:'R',f:4},
+        {t:40,d:1,m:65,h:'R',f:3}, {t:41,d:1,m:65,h:'R',f:3}, {t:42,d:1,m:64,h:'R',f:2}, {t:43,d:1,m:64,h:'R',f:2},
+        {t:44,d:1,m:62,h:'R',f:2}, {t:45,d:1,m:62,h:'R',f:2}, {t:46,d:2,m:60,h:'R',f:1}
+      ]
+    },
+    mary: {
+      title: 'メリーさんのひつじ',
+      level: '初級・基礎',
+      bpm: 100,
+      beatsPerBar: 4,
+      desc: 'ミ・レ・ドの3音から始まり、指を無理なく滑らかに動かす練習曲です。',
+      notes: [
+        {t:0,d:1,m:64,h:'R',f:3}, {t:1,d:1,m:62,h:'R',f:2}, {t:2,d:1,m:60,h:'R',f:1}, {t:3,d:1,m:62,h:'R',f:2},
+        {t:4,d:1,m:64,h:'R',f:3}, {t:5,d:1,m:64,h:'R',f:3}, {t:6,d:2,m:64,h:'R',f:3},
+        {t:8,d:1,m:62,h:'R',f:2}, {t:9,d:1,m:62,h:'R',f:2}, {t:10,d:2,m:62,h:'R',f:2},
+        {t:12,d:1,m:64,h:'R',f:3}, {t:13,d:1,m:67,h:'R',f:5}, {t:14,d:2,m:67,h:'R',f:5},
+        {t:16,d:1,m:64,h:'R',f:3}, {t:17,d:1,m:62,h:'R',f:2}, {t:18,d:1,m:60,h:'R',f:1}, {t:19,d:1,m:62,h:'R',f:2},
+        {t:20,d:1,m:64,h:'R',f:3}, {t:21,d:1,m:64,h:'R',f:3}, {t:22,d:1,m:64,h:'R',f:3}, {t:23,d:1,m:64,h:'R',f:3},
+        {t:24,d:1,m:62,h:'R',f:2}, {t:25,d:1,m:62,h:'R',f:2}, {t:26,d:1,m:64,h:'R',f:3}, {t:27,d:1,m:62,h:'R',f:2},
+        {t:28,d:4,m:60,h:'R',f:1}
+      ]
+    },
+    beyer44: {
+      title: 'バイエル 44番（保育士養成・基礎）',
+      level: '保育士養成・バイエル',
+      bpm: 96,
+      beatsPerBar: 4,
+      desc: '保育士養成校の授業で必ず扱うバイエル前半の定番曲。左手の全音符を保ちつつ右手の滑らかな指運びを養います。',
+      notes: [
+        // Bar 1
+        {t:0,d:4,m:48,h:'L',f:5}, {t:0,d:1,m:64,h:'R',f:3}, {t:1,d:1,m:67,h:'R',f:5}, {t:2,d:1,m:65,h:'R',f:4}, {t:3,d:1,m:62,h:'R',f:2},
+        // Bar 2
+        {t:4,d:4,m:55,h:'L',f:1}, {t:4,d:1,m:60,h:'R',f:1}, {t:5,d:1,m:64,h:'R',f:3}, {t:6,d:2,m:67,h:'R',f:5},
+        // Bar 3
+        {t:8,d:4,m:53,h:'L',f:2}, {t:8,d:1,m:65,h:'R',f:4}, {t:9,d:1,m:64,h:'R',f:3}, {t:10,d:1,m:62,h:'R',f:2}, {t:11,d:1,m:65,h:'R',f:4},
+        // Bar 4
+        {t:12,d:4,m:48,h:'L',f:5}, {t:12,d:2,m:64,h:'R',f:3}, {t:14,d:2,m:60,h:'R',f:1},
+        // Bar 5
+        {t:16,d:4,m:48,h:'L',f:5}, {t:16,d:1,m:64,h:'R',f:3}, {t:17,d:1,m:67,h:'R',f:5}, {t:18,d:1,m:65,h:'R',f:4}, {t:19,d:1,m:62,h:'R',f:2},
+        // Bar 6
+        {t:20,d:4,m:55,h:'L',f:1}, {t:20,d:1,m:60,h:'R',f:1}, {t:21,d:1,m:64,h:'R',f:3}, {t:22,d:2,m:67,h:'R',f:5},
+        // Bar 7
+        {t:24,d:2,m:55,h:'L',f:1}, {t:24,d:1,m:65,h:'R',f:4}, {t:25,d:1,m:62,h:'R',f:2}, {t:26,d:2,m:53,h:'L',f:2}, {t:26,d:1,m:67,h:'R',f:5}, {t:27,d:1,m:62,h:'R',f:2},
+        // Bar 8
+        {t:28,d:4,m:48,h:'L',f:5}, {t:28,d:4,m:60,h:'R',f:1},
+        // Bar 9-12 (B section)
+        {t:32,d:4,m:55,h:'L',f:1}, {t:32,d:1,m:62,h:'R',f:2}, {t:33,d:1,m:65,h:'R',f:4}, {t:34,d:1,m:64,h:'R',f:3}, {t:35,d:1,m:62,h:'R',f:2},
+        {t:36,d:4,m:48,h:'L',f:5}, {t:36,d:1,m:60,h:'R',f:1}, {t:37,d:1,m:64,h:'R',f:3}, {t:38,d:2,m:67,h:'R',f:5},
+        {t:40,d:2,m:55,h:'L',f:1}, {t:40,d:1,m:65,h:'R',f:4}, {t:41,d:1,m:62,h:'R',f:2}, {t:42,d:2,m:53,h:'L',f:2}, {t:42,d:1,m:67,h:'R',f:5}, {t:43,d:1,m:62,h:'R',f:2},
+        {t:44,d:4,m:48,h:'L',f:5}, {t:44,d:4,m:60,h:'R',f:1}
+      ]
+    },
+    beyer60: {
+      title: 'バイエル 60番（保育士養成・アルベルティ伴奏）',
+      level: '保育士養成・バイエル',
+      bpm: 92,
+      beatsPerBar: 4,
+      desc: '左手の「ド・ソ・ミ・ソ（アルベルティ・バス）」は子どもの歌の伴奏に不可欠な重要テクニックです。',
+      notes: [
+        // Bar 1: C major Alberti (5-1-3-1) + Melody E-G-C5-G
+        {t:0,d:0.5,m:48,h:'L',f:5}, {t:0,d:1,m:64,h:'R',f:1}, {t:0.5,d:0.5,m:55,h:'L',f:1},
+        {t:1,d:0.5,m:52,h:'L',f:3}, {t:1,d:1,m:67,h:'R',f:2}, {t:1.5,d:0.5,m:55,h:'L',f:1},
+        {t:2,d:0.5,m:48,h:'L',f:5}, {t:2,d:1,m:72,h:'R',f:5}, {t:2.5,d:0.5,m:55,h:'L',f:1},
+        {t:3,d:0.5,m:52,h:'L',f:3}, {t:3,d:1,m:67,h:'R',f:2}, {t:3.5,d:0.5,m:55,h:'L',f:1},
+        // Bar 2: G7 Alberti (B2/D3-G3-F3-G3 -> D3-G3-F3-G3) + Melody F-A-G-F
+        {t:4,d:0.5,m:50,h:'L',f:4}, {t:4,d:1,m:65,h:'R',f:2}, {t:4.5,d:0.5,m:55,h:'L',f:1},
+        {t:5,d:0.5,m:53,h:'L',f:2}, {t:5,d:1,m:69,h:'R',f:4}, {t:5.5,d:0.5,m:55,h:'L',f:1},
+        {t:6,d:0.5,m:50,h:'L',f:4}, {t:6,d:1,m:67,h:'R',f:3}, {t:6.5,d:0.5,m:55,h:'L',f:1},
+        {t:7,d:0.5,m:53,h:'L',f:2}, {t:7,d:1,m:65,h:'R',f:2}, {t:7.5,d:0.5,m:55,h:'L',f:1},
+        // Bar 3: C major Alberti + Melody E-G-C5-A
+        {t:8,d:0.5,m:48,h:'L',f:5}, {t:8,d:1,m:64,h:'R',f:1}, {t:8.5,d:0.5,m:55,h:'L',f:1},
+        {t:9,d:0.5,m:52,h:'L',f:3}, {t:9,d:1,m:67,h:'R',f:2}, {t:9.5,d:0.5,m:55,h:'L',f:1},
+        {t:10,d:0.5,m:48,h:'L',f:5}, {t:10,d:1,m:72,h:'R',f:5}, {t:10.5,d:0.5,m:55,h:'L',f:1},
+        {t:11,d:0.5,m:52,h:'L',f:3}, {t:11,d:1,m:69,h:'R',f:4}, {t:11.5,d:0.5,m:55,h:'L',f:1},
+        // Bar 4: Cadence G - D - C
+        {t:12,d:0.5,m:50,h:'L',f:4}, {t:12,d:1,m:67,h:'R',f:3}, {t:12.5,d:0.5,m:55,h:'L',f:1},
+        {t:13,d:0.5,m:53,h:'L',f:2}, {t:13,d:1,m:62,h:'R',f:1}, {t:13.5,d:0.5,m:55,h:'L',f:1},
+        {t:14,d:2,m:48,h:'L',f:5}, {t:14,d:2,m:60,h:'R',f:1}
+      ]
+    },
+    beyer72: {
+      title: 'バイエル 72番（保育士養成・3拍子ワルツ）',
+      level: '保育士養成・バイエル',
+      bpm: 108,
+      beatsPerBar: 3,
+      desc: '「ズン・チャッ・チャ」の軽やかな3拍子伴奏。保育現場の季節の歌や手遊び歌の伴奏表現に役立ちます。',
+      notes: [
+        // Bar 1 (3/4)
+        {t:0,d:1,m:48,h:'L',f:5}, {t:0,d:2,m:67,h:'R',f:5},
+        {t:1,d:1,m:52,h:'L',f:3}, {t:1,d:1,m:55,h:'L',f:1},
+        {t:2,d:1,m:52,h:'L',f:3}, {t:2,d:1,m:55,h:'L',f:1}, {t:2,d:1,m:64,h:'R',f:3},
+        // Bar 2
+        {t:3,d:1,m:50,h:'L',f:4}, {t:3,d:2,m:65,h:'R',f:4},
+        {t:4,d:1,m:55,h:'L',f:1},
+        {t:5,d:1,m:55,h:'L',f:1}, {t:5,d:1,m:62,h:'R',f:2},
+        // Bar 3
+        {t:6,d:1,m:48,h:'L',f:5}, {t:6,d:1,m:60,h:'R',f:1},
+        {t:7,d:1,m:52,h:'L',f:3}, {t:7,d:1,m:64,h:'R',f:3},
+        {t:8,d:1,m:55,h:'L',f:1}, {t:8,d:1,m:67,h:'R',f:5},
+        // Bar 4
+        {t:9,d:2,m:50,h:'L',f:4}, {t:9,d:3,m:62,h:'R',f:2},
+        {t:11,d:1,m:55,h:'L',f:1},
+        // Bar 5
+        {t:12,d:1,m:48,h:'L',f:5}, {t:12,d:2,m:67,h:'R',f:5},
+        {t:13,d:1,m:52,h:'L',f:3}, {t:13,d:1,m:55,h:'L',f:1},
+        {t:14,d:1,m:52,h:'L',f:3}, {t:14,d:1,m:64,h:'R',f:3},
+        // Bar 6
+        {t:15,d:1,m:53,h:'L',f:2}, {t:15,d:2,m:69,h:'R',f:5},
+        {t:16,d:1,m:57,h:'L',f:1},
+        {t:17,d:1,m:57,h:'L',f:1}, {t:17,d:1,m:65,h:'R',f:4},
+        // Bar 7
+        {t:18,d:1,m:55,h:'L',f:1}, {t:18,d:1,m:64,h:'R',f:3},
+        {t:19,d:1,m:53,h:'L',f:2}, {t:19,d:1,m:62,h:'R',f:2},
+        {t:20,d:1,m:50,h:'L',f:4}, {t:20,d:1,m:65,h:'R',f:4},
+        // Bar 8
+        {t:21,d:3,m:48,h:'L',f:5}, {t:21,d:3,m:60,h:'R',f:1}
+      ]
+    },
+    beyer80: {
+      title: 'バイエル 80番（保育士養成・音階と指くぐり）',
+      level: '保育士養成・バイエル',
+      bpm: 104,
+      beatsPerBar: 4,
+      desc: '1オクターブの音階（親指くぐり：1→2→3→1→2→3→4→5）を習得する、保育士試験の重要ステップ曲です。',
+      notes: [
+        // Bar 1: Ascending C major scale with thumb-under (1-2-3-1-2-3-4-5)
+        {t:0,d:0.5,m:60,h:'R',f:1}, {t:0,d:2,m:48,h:'L',f:5},
+        {t:0.5,d:0.5,m:62,h:'R',f:2},
+        {t:1,d:0.5,m:64,h:'R',f:3},
+        {t:1.5,d:0.5,m:65,h:'R',f:1}, // Thumb under!
+        {t:2,d:0.5,m:67,h:'R',f:2}, {t:2,d:2,m:52,h:'L',f:3},
+        {t:2.5,d:0.5,m:69,h:'R',f:3},
+        {t:3,d:0.5,m:71,h:'R',f:4},
+        {t:3.5,d:0.5,m:72,h:'R',f:5},
+        // Bar 2: Descending scale with 3rd finger over (5-4-3-2-1-3-2-1)
+        {t:4,d:0.5,m:72,h:'R',f:5}, {t:4,d:2,m:53,h:'L',f:2},
+        {t:4.5,d:0.5,m:71,h:'R',f:4},
+        {t:5,d:0.5,m:69,h:'R',f:3},
+        {t:5.5,d:0.5,m:67,h:'R',f:2},
+        {t:6,d:0.5,m:65,h:'R',f:1}, {t:6,d:2,m:55,h:'L',f:1},
+        {t:6.5,d:0.5,m:64,h:'R',f:3}, // 3rd finger over!
+        {t:7,d:0.5,m:62,h:'R',f:2},
+        {t:7.5,d:0.5,m:60,h:'R',f:1},
+        // Bar 3: Arpeggio Triad bounce
+        {t:8,d:1,m:60,h:'R',f:1}, {t:8,d:1,m:48,h:'L',f:5},
+        {t:9,d:1,m:64,h:'R',f:2}, {t:9,d:1,m:52,h:'L',f:3},
+        {t:10,d:1,m:67,h:'R',f:3}, {t:10,d:1,m:55,h:'L',f:1},
+        {t:11,d:1,m:72,h:'R',f:5}, {t:11,d:1,m:52,h:'L',f:3},
+        // Bar 4: Resolution
+        {t:12,d:1,m:67,h:'R',f:3}, {t:12,d:2,m:55,h:'L',f:1},
+        {t:13,d:1,m:62,h:'R',f:2},
+        {t:14,d:2,m:60,h:'R',f:1}, {t:14,d:2,m:48,h:'L',f:5}
+      ]
+    },
+    ode: {
+      title: '喜びの歌（ベートーヴェン）',
+      level: '中級・両手',
+      bpm: 104,
+      beatsPerBar: 4,
+      desc: '左手の寒色オーロラ和音と右手の暖色サンセット旋律が美しく溶け合う両手入門の定番曲。',
+      notes: [
+        {t:0,d:1,m:64,h:'R',f:3}, {t:0,d:4,m:48,h:'L',f:5}, {t:1,d:1,m:64,h:'R',f:3}, {t:2,d:1,m:65,h:'R',f:4}, {t:3,d:1,m:67,h:'R',f:5},
+        {t:4,d:1,m:67,h:'R',f:5}, {t:4,d:4,m:55,h:'L',f:1}, {t:5,d:1,m:65,h:'R',f:4}, {t:6,d:1,m:64,h:'R',f:3}, {t:7,d:1,m:62,h:'R',f:2},
+        {t:8,d:1,m:60,h:'R',f:1}, {t:8,d:4,m:48,h:'L',f:5}, {t:9,d:1,m:60,h:'R',f:1}, {t:10,d:1,m:62,h:'R',f:2}, {t:11,d:1,m:64,h:'R',f:3},
+        {t:12,d:1.5,m:64,h:'R',f:3}, {t:12,d:4,m:55,h:'L',f:1}, {t:13.5,d:0.5,m:62,h:'R',f:2}, {t:14,d:2,m:62,h:'R',f:2},
+        {t:16,d:1,m:64,h:'R',f:3}, {t:16,d:4,m:48,h:'L',f:5}, {t:17,d:1,m:64,h:'R',f:3}, {t:18,d:1,m:65,h:'R',f:4}, {t:19,d:1,m:67,h:'R',f:5},
+        {t:20,d:1,m:67,h:'R',f:5}, {t:20,d:4,m:55,h:'L',f:1}, {t:21,d:1,m:65,h:'R',f:4}, {t:22,d:1,m:64,h:'R',f:3}, {t:23,d:1,m:62,h:'R',f:2},
+        {t:24,d:1,m:60,h:'R',f:1}, {t:24,d:4,m:48,h:'L',f:5}, {t:25,d:1,m:60,h:'R',f:1}, {t:26,d:1,m:62,h:'R',f:2}, {t:27,d:1,m:64,h:'R',f:3},
+        {t:28,d:1.5,m:62,h:'R',f:2}, {t:28,d:2,m:55,h:'L',f:1}, {t:29.5,d:0.5,m:60,h:'R',f:1}, {t:30,d:2,m:60,h:'R',f:1}, {t:30,d:2,m:48,h:'L',f:5}
+      ]
+    },
+    canon: {
+      title: 'カノン（パッヘルベル）',
+      level: '中級・両手',
+      bpm: 84,
+      beatsPerBar: 4,
+      desc: '左手の美しい分散和音（寒色グラデーション）の上で、右手が歌うように旋律を奏でます。',
+      notes: [
+        // C -> G
+        {t:0,d:1,m:48,h:'L',f:5}, {t:0,d:2,m:76,h:'R',f:5}, {t:1,d:1,m:55,h:'L',f:1},
+        {t:2,d:1,m:55,h:'L',f:2}, {t:2,d:2,m:74,h:'R',f:4}, {t:3,d:1,m:59,h:'L',f:1},
+        // Am -> Em
+        {t:4,d:1,m:57,h:'L',f:3}, {t:4,d:2,m:72,h:'R',f:3}, {t:5,d:1,m:52,h:'L',f:5},
+        {t:6,d:1,m:52,h:'L',f:4}, {t:6,d:2,m:71,h:'R',f:2}, {t:7,d:1,m:59,h:'L',f:1},
+        // F -> C
+        {t:8,d:1,m:53,h:'L',f:4}, {t:8,d:2,m:69,h:'R',f:1}, {t:9,d:1,m:60,h:'L',f:1},
+        {t:10,d:1,m:48,h:'L',f:5}, {t:10,d:2,m:67,h:'R',f:2}, {t:11,d:1,m:55,h:'L',f:1},
+        // F -> G
+        {t:12,d:1,m:53,h:'L',f:4}, {t:12,d:2,m:69,h:'R',f:3}, {t:13,d:1,m:60,h:'L',f:1},
+        {t:14,d:1,m:55,h:'L',f:3}, {t:14,d:2,m:71,h:'R',f:4}, {t:15,d:1,m:59,h:'L',f:1},
+        // Ending C
+        {t:16,d:4,m:48,h:'L',f:5}, {t:16,d:4,m:72,h:'R',f:5}
+      ]
+    },
+    elise: {
+      title: 'エリーゼのために（ベートーヴェン）',
+      level: '上級・クラシック',
+      bpm: 112,
+      beatsPerBar: 3,
+      desc: '右手の繊細な半音進行（ミ・レ#・ミ）と左手のアルペジオの受け渡しを光でナビゲートします。',
+      notes: [
+        {t:0,d:0.5,m:76,h:'R',f:5}, {t:0.5,d:0.5,m:75,h:'R',f:4},
+        {t:1,d:0.5,m:76,h:'R',f:5}, {t:1.5,d:0.5,m:75,h:'R',f:4}, {t:2,d:0.5,m:76,h:'R',f:5},
+        {t:2.5,d:0.5,m:71,h:'R',f:2}, {t:3,d:0.5,m:74,h:'R',f:4}, {t:3.5,d:0.5,m:72,h:'R',f:3},
+        {t:4,d:1,m:69,h:'R',f:1}, {t:4,d:0.5,m:57,h:'L',f:5}, {t:4.5,d:0.5,m:64,h:'L',f:2}, {t:5,d:0.5,m:69,h:'L',f:1},
+        {t:5.5,d:0.5,m:60,h:'R',f:1}, {t:6,d:0.5,m:64,h:'R',f:2}, {t:6.5,d:0.5,m:69,h:'R',f:4},
+        {t:7,d:1,m:71,h:'R',f:5}, {t:7,d:0.5,m:52,h:'L',f:5}, {t:7.5,d:0.5,m:64,h:'L',f:2}, {t:8,d:0.5,m:68,h:'L',f:1},
+        {t:8.5,d:0.5,m:64,h:'R',f:1}, {t:9,d:0.5,m:68,h:'R',f:2}, {t:9.5,d:0.5,m:71,h:'R',f:4},
+        {t:10,d:1,m:72,h:'R',f:5}, {t:10,d:0.5,m:57,h:'L',f:5}, {t:10.5,d:0.5,m:64,h:'L',f:2}, {t:11,d:0.5,m:69,h:'L',f:1},
+        {t:11.5,d:0.5,m:64,h:'R',f:1}, {t:12,d:0.5,m:76,h:'R',f:5}, {t:12.5,d:0.5,m:75,h:'R',f:4},
+        {t:13,d:0.5,m:76,h:'R',f:5}, {t:13.5,d:0.5,m:75,h:'R',f:4}, {t:14,d:0.5,m:76,h:'R',f:5},
+        {t:14.5,d:0.5,m:71,h:'R',f:2}, {t:15,d:0.5,m:74,h:'R',f:4}, {t:15.5,d:0.5,m:72,h:'R',f:3},
+        {t:16,d:2,m:69,h:'R',f:1}, {t:16,d:2,m:57,h:'L',f:5}
+      ]
+    },
+    minute: {
+      title: '仔犬のワルツ（ショパン）',
+      level: '上級・クラシック',
+      bpm: 138,
+      beatsPerBar: 3,
+      desc: '仔犬が自分の尻尾を追いかけてくるくる回るような軽快なパッセージ。ステップモードで指番号を確実に覚えましょう。',
+      notes: [
+        {t:0,d:0.5,m:68,h:'R',f:3}, {t:0.5,d:0.5,m:69,h:'R',f:4}, {t:1,d:0.5,m:68,h:'R',f:3}, {t:1.5,d:0.5,m:66,h:'R',f:2}, {t:2,d:0.5,m:64,h:'R',f:1}, {t:2.5,d:0.5,m:69,h:'R',f:4},
+        {t:3,d:0.5,m:68,h:'R',f:3}, {t:3,d:1,m:56,h:'L',f:5}, {t:3.5,d:0.5,m:69,h:'R',f:4}, {t:4,d:0.5,m:68,h:'R',f:3}, {t:4,d:1,m:61,h:'L',f:2}, {t:4.5,d:0.5,m:66,h:'R',f:2}, {t:5,d:0.5,m:64,h:'R',f:1}, {t:5,d:1,m:64,h:'L',f:1}, {t:5.5,d:0.5,m:69,h:'R',f:4},
+        {t:6,d:0.5,m:68,h:'R',f:3}, {t:6,d:1,m:56,h:'L',f:5}, {t:6.5,d:0.5,m:69,h:'R',f:4}, {t:7,d:0.5,m:68,h:'R',f:3}, {t:7,d:1,m:61,h:'L',f:2}, {t:7.5,d:0.5,m:66,h:'R',f:2}, {t:8,d:0.5,m:64,h:'R',f:1}, {t:8,d:1,m:64,h:'L',f:1}, {t:8.5,d:0.5,m:73,h:'R',f:5},
+        {t:9,d:2.5,m:71,h:'R',f:4}, {t:9,d:1,m:56,h:'L',f:5}, {t:10,d:1,m:63,h:'L',f:2}, {t:11,d:1,m:68,h:'L',f:1},
+        {t:12,d:2.5,m:69,h:'R',f:3}, {t:12,d:1,m:57,h:'L',f:5}, {t:13,d:1,m:61,h:'L',f:3}, {t:14,d:1,m:64,h:'L',f:1}
+      ]
+    }
+  };
+
+  /* =========================================================================
+     3. APPLICATION STATE
+     ========================================================================= */
+  const state = {
+    currentSongKey: 'beyer44',
+    customSong: null,
+    practiceMode: 'step',   // 'step' | 'realtime'
+    handFilter: 'both',     // 'both' | 'R' | 'L'
+    isPlaying: false,
+    isDemoPlaying: false,
+    tempoMult: 1.0,
+    reverbLevel: 0.45,
+    preset: 'crystalGrand',
+    showNoteNames: true,
+    showPcKeys: false,
+    loopEnabled: false,
+    loopStartBar: 1,
+    loopEndBar: 8,
+
+    // Playback & Step Engine
+    currentBeat: 0,
+    lastFrameTime: 0,
+    stepGroups: [],
+    currentStepIdx: 0,
+    satisfiedMidisInStep: new Set(),
+    realtimeHitIds: new Set(),
+
+    // Scoring
+    combo: 0,
+    hits: 0,
+    totalAttempts: 0,
+
+    // Active pressed keys: Map<midi, 'L'|'R'|'free'>
+    pressedKeys: new Map(),
+
+    // Recording
+    isRecording: false,
+    recordedBuffers: [],
+    recordedLength: 0,
+    recordSampleRate: 44100
+  };
+
+  /* =========================================================================
+     4. WEBAUDIO POLYPHONIC CRYSTAL SYNTHESIZER + WAV RECORDER
+     ========================================================================= */
+  let audioCtx = null;
+  let masterGain = null;
+  let dryGain = null;
+  let wetGain = null;
+  let convolver = null;
+  let analyser = null;
+  let scriptRecorder = null;
+
+  function initAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+    state.recordSampleRate = audioCtx.sampleRate;
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.72;
+
+    dryGain = audioCtx.createGain();
+    wetGain = audioCtx.createGain();
+    convolver = audioCtx.createConvolver();
+    convolver.buffer = createCrystalImpulseResponse(audioCtx, 2.2, 2.8);
+
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+
+    // ScriptProcessor for lossless PCM capture for WAV export
+    scriptRecorder = audioCtx.createScriptProcessor(4096, 1, 1);
+    scriptRecorder.onaudioprocess = (e) => {
+      if (!state.isRecording) return;
+      const input = e.inputBuffer.getChannelData(0);
+      const copy = new Float32Array(input.length);
+      copy.set(input);
+      state.recordedBuffers.push(copy);
+      state.recordedLength += copy.length;
+    };
+
+    dryGain.connect(masterGain);
+    wetGain.connect(convolver);
+    convolver.connect(masterGain);
+    masterGain.connect(analyser);
+    analyser.connect(scriptRecorder);
+    scriptRecorder.connect(audioCtx.destination);
+
+    updateReverbMix();
+  }
+
+  function createCrystalImpulseResponse(ctx, duration, decay) {
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * duration);
+    const impulse = ctx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        const env = Math.pow(1 - i / length, decay);
+        data[i] = (Math.random() * 2 - 1) * env * 0.45;
+      }
+    }
+    return impulse;
+  }
+
+  function updateReverbMix() {
+    if (!dryGain || !wetGain) return;
+    dryGain.gain.value = 1.0 - state.reverbLevel * 0.35;
+    wetGain.gain.value = state.reverbLevel * 0.85;
+  }
+
+  function playNoteSound(midi, velocity = 0.85, durationSec = 1.4) {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const freq = midiToFreq(midi);
+    const preset = state.preset;
+
+    const voiceGain = audioCtx.createGain();
+    voiceGain.connect(dryGain);
+    voiceGain.connect(wetGain);
+
+    // Harmonic partials per preset
+    let partials = [];
+    let attack = 0.008;
+    let release = durationSec;
+
+    if (preset === 'crystalGrand') {
+      partials = [
+        { mult: 1, type: 'triangle', amp: 0.55 },
+        { mult: 2, type: 'sine',     amp: 0.25 },
+        { mult: 3, type: 'sine',     amp: 0.12 },
+        { mult: 4, type: 'sine',     amp: 0.05 }
+      ];
+      attack = 0.006;
+      release = Math.max(1.3, durationSec);
+    } else if (preset === 'musicBox') {
+      partials = [
+        { mult: 1, type: 'sine',     amp: 0.50 },
+        { mult: 2.756, type: 'sine', amp: 0.22 }, // Bell/tine metallic shimmer
+        { mult: 4, type: 'sine',     amp: 0.14 }
+      ];
+      attack = 0.003;
+      release = 1.8;
+    } else if (preset === 'warmEp') {
+      partials = [
+        { mult: 1, type: 'sine',     amp: 0.65 },
+        { mult: 2, type: 'triangle', amp: 0.18 },
+        { mult: 3, type: 'sine',     amp: 0.06 }
+      ];
+      attack = 0.015;
+      release = 1.5;
+    } else {
+      // auroraHarp
+      partials = [
+        { mult: 1, type: 'sine',     amp: 0.55 },
+        { mult: 2, type: 'sine',     amp: 0.28 },
+        { mult: 5, type: 'sine',     amp: 0.08 }
+      ];
+      attack = 0.012;
+      release = 2.1;
+    }
+
+    const peak = Math.min(0.42, velocity * 0.36);
+    voiceGain.gain.setValueAtTime(0.0001, now);
+    voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + release);
+
+    partials.forEach(p => {
+      const osc = audioCtx.createOscillator();
+      const pGain = audioCtx.createGain();
+      osc.type = p.type;
+      osc.frequency.setValueAtTime(freq * p.mult, now);
+      pGain.gain.value = p.amp;
+      osc.connect(pGain);
+      pGain.connect(voiceGain);
+      osc.start(now);
+      osc.stop(now + release + 0.05);
+    });
+  }
+
+  /* =========================================================================
+     5. WAV ENCODING & EXPORT
+     ========================================================================= */
+  function exportRecordedWav() {
+    if (state.recordedLength === 0) return;
+    const sampleRate = state.recordSampleRate;
+    const merged = new Float32Array(state.recordedLength);
+    let offset = 0;
+    for (const buf of state.recordedBuffers) {
+      merged.set(buf, offset);
+      offset += buf.length;
+    }
+
+    const wavBuffer = encodeWAV(merged, sampleRate);
+    const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `crystal_piano_performance_${Date.now()}.wav`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function encodeWAV(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+
+    function writeString(pos, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+    }
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+
+    let idx = 44;
+    for (let i = 0; i < samples.length; i++, idx += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return buffer;
+  }
+
+  /* =========================================================================
+     6. MUSICXML IMPORT & EXPORT
+     ========================================================================= */
+  function parseMusicXML(xmlText) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) {
+      throw new Error('MusicXMLの解析に失敗しました。ファイル形式を確認してください。');
+    }
+
+    const titleEl = doc.querySelector('work-title') || doc.querySelector('movement-title');
+    const title = titleEl ? titleEl.textContent.trim() : '読み込んだMusicXML楽曲';
+
+    const stepMap = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+    const notes = [];
+    let divisions = 1;
+    let bpm = 100;
+    let beatsPerBar = 4;
+
+    const soundTempo = doc.querySelector('sound[tempo]');
+    if (soundTempo) {
+      const tVal = parseFloat(soundTempo.getAttribute('tempo'));
+      if (!isNaN(tVal) && tVal > 20) bpm = Math.round(tVal);
+    }
+
+    const parts = doc.querySelectorAll('part');
+    parts.forEach((part, partIdx) => {
+      let cursorBeats = 0;
+      let lastNoteStart = 0;
+      const measures = part.querySelectorAll('measure');
+
+      measures.forEach((measure) => {
+        const divEl = measure.querySelector('attributes > divisions');
+        if (divEl) divisions = Math.max(1, parseInt(divEl.textContent, 10) || 1);
+        const beatsEl = measure.querySelector('attributes > time > beats');
+        if (beatsEl) beatsPerBar = Math.max(1, parseInt(beatsEl.textContent, 10) || 4);
+
+        Array.from(measure.children).forEach((el) => {
+          if (el.tagName === 'backup') {
+            const dur = parseFloat(el.querySelector('duration')?.textContent || '0');
+            cursorBeats = Math.max(0, cursorBeats - dur / divisions);
+          } else if (el.tagName === 'forward') {
+            const dur = parseFloat(el.querySelector('duration')?.textContent || '0');
+            cursorBeats += dur / divisions;
+          } else if (el.tagName === 'note') {
+            const isChord = !!el.querySelector('chord');
+            const isRest = !!el.querySelector('rest');
+            const durRaw = parseFloat(el.querySelector('duration')?.textContent || String(divisions));
+            const durBeats = Math.max(0.25, durRaw / divisions);
+            const startBeat = isChord ? lastNoteStart : cursorBeats;
+
+            if (!isRest) {
+              const step = el.querySelector('pitch > step')?.textContent?.trim();
+              const alter = parseInt(el.querySelector('pitch > alter')?.textContent || '0', 10);
+              const octave = parseInt(el.querySelector('pitch > octave')?.textContent || '4', 10);
+              const staff = parseInt(el.querySelector('staff')?.textContent || '0', 10);
+
+              if (step && step in stepMap) {
+                let midi = (octave + 1) * 12 + stepMap[step] + alter;
+                // Fold into 3-octave crystal keyboard range (C3..C6)
+                while (midi < MIDI_START) midi += 12;
+                while (midi > MIDI_END) midi -= 12;
+
+                // Assign Left (cold rainbow) vs Right (warm rainbow)
+                let hand = 'R';
+                if (staff === 2 || partIdx > 0) hand = 'L';
+                else if (staff === 0 && midi < 60) hand = 'L';
+
+                // Heuristic finger number (1..5)
+                const f = assignHeuristicFinger(midi, hand);
+                notes.push({ t: Number(startBeat.toFixed(3)), d: Number(durBeats.toFixed(3)), m: midi, h: hand, f });
+              }
+            }
+
+            if (!isChord) {
+              lastNoteStart = cursorBeats;
+              cursorBeats += durBeats;
+            }
+          }
+        });
+      });
+    });
+
+    if (notes.length === 0) {
+      throw new Error('有効な音符データが見つかりませんでした。');
+    }
+
+    notes.sort((a, b) => a.t - b.t || a.m - b.m);
+    return {
+      title,
+      level: 'MusicXML読込曲',
+      bpm,
+      beatsPerBar,
+      desc: '外部MusicXMLから自動変換された楽譜です（右手＝暖色レインボー／左手＝寒色レインボー）。',
+      notes
+    };
+  }
+
+  function assignHeuristicFinger(midi, hand) {
+    const pc = midi % 12;
+    if (hand === 'R') {
+      if (pc <= 1) return 1;
+      if (pc <= 3) return 2;
+      if (pc <= 5) return 3;
+      if (pc <= 8) return 4;
+      return 5;
+    } else {
+      if (pc <= 1) return 5;
+      if (pc <= 3) return 4;
+      if (pc <= 5) return 3;
+      if (pc <= 8) return 2;
+      return 1;
+    }
+  }
+
+  function exportCurrentSongToMusicXML() {
+    const song = getActiveSong();
+    const steps = ['C','C','D','D','E','F','F','G','G','A','A','B'];
+    const alters = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
+    const divisions = 4;
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n`;
+    xml += `<score-partwise version="3.1">\n  <work><work-title>${escapeXml(song.title)}</work-title></work>\n`;
+    xml += `  <part-list><score-part id="P1"><part-name>Crystal Piano</part-name></score-part></part-list>\n`;
+    xml += `  <part id="P1">\n    <measure number="1">\n`;
+    xml += `      <attributes><divisions>${divisions}</divisions><time><beats>${song.beatsPerBar}</beats><beat-type>4</beat-type></time></attributes>\n`;
+    xml += `      <direction><sound tempo="${song.bpm}"/></direction>\n`;
+
+    let prevT = 0;
+    song.notes.forEach((n) => {
+      const pc = n.m % 12;
+      const oct = Math.floor(n.m / 12) - 1;
+      const isChord = Math.abs(n.t - prevT) < 0.01 && prevT !== 0;
+      const durDiv = Math.max(1, Math.round(n.d * divisions));
+      xml += `      <note>\n`;
+      if (isChord) xml += `        <chord/>\n`;
+      xml += `        <pitch><step>${steps[pc]}</step>${alters[pc] ? `<alter>${alters[pc]}</alter>` : ''}<octave>${oct}</octave></pitch>\n`;
+      xml += `        <duration>${durDiv}</duration>\n`;
+      xml += `        <staff>${n.h === 'L' ? 2 : 1}</staff>\n`;
+      xml += `      </note>\n`;
+      prevT = n.t;
+    });
+
+    xml += `    </measure>\n  </part>\n</score-partwise>`;
+
+    const blob = new Blob([xml], { type: 'application/vnd.recordare.musicxml+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${song.title.replace(/[^\w\u3040-\u30ff\u4e00-\u9faf]+/g, '_')}.musicxml`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeXml(str) {
+    return str.replace(/[<>&'"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', "'":'&apos;', '"':'&quot;' }[c]));
+  }
+
+  /* =========================================================================
+     7. CRYSTAL KEYBOARD DOM BUILDER & GUIDANCE RENDERER
+     ========================================================================= */
+  const pianoBed = document.getElementById('pianoBed');
+  const keyElements = new Map(); // midi -> HTMLElement
+
+  function buildCrystalKeyboard() {
+    pianoBed.innerHTML = '';
+    keyElements.clear();
+
+    // Count white keys to position black keys accurately
+    const whiteMidis = [];
+    for (let m = MIDI_START; m <= MIDI_END; m++) {
+      if (!isBlackKey(m)) whiteMidis.push(m);
+    }
+    const whiteCount = whiteMidis.length; // 22 white keys (C3..C6)
+
+    // Create white keys
+    whiteMidis.forEach((midi) => {
+      const el = document.createElement('div');
+      el.className = 'key-white';
+      el.dataset.midi = midi;
+      attachKeyEvents(el, midi);
+      pianoBed.appendChild(el);
+      keyElements.set(midi, el);
+    });
+
+    // Create black keys overlaid between white keys
+    let whiteIdx = 0;
+    for (let m = MIDI_START; m <= MIDI_END; m++) {
+      if (!isBlackKey(m)) {
+        whiteIdx++;
+      } else {
+        const el = document.createElement('div');
+        el.className = 'key-black';
+        el.dataset.midi = midiToAttr(m);
+        const leftPercent = (whiteIdx / whiteCount) * 100;
+        el.style.left = `${leftPercent}%`;
+        attachKeyEvents(el, m);
+        pianoBed.appendChild(el);
+        keyElements.set(m, el);
+      }
+    }
+
+    refreshKeyLabelsAndGuides();
+  }
+
+  function midiToAttr(m) { return String(m); }
+
+  function attachKeyEvents(el, midi) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      handleUserNoteOn(midi, 0.9);
+    });
+    el.addEventListener('pointerup', (e) => {
+      e.preventDefault();
+      handleUserNoteOff(midi);
+    });
+    el.addEventListener('pointercancel', () => handleUserNoteOff(midi));
+  }
+
+  /* =========================================================================
+     8. SONG PREPARATION, STEP GROUPING & INTERACTION LOGIC
+     ========================================================================= */
+  function getActiveSong() {
+    if (state.currentSongKey === 'custom' && state.customSong) return state.customSong;
+    return SONGS[state.currentSongKey] || SONGS.beyer44;
+  }
+
+  function getFilteredNotes() {
+    const song = getActiveSong();
+    let list = song.notes.map((n, idx) => ({ ...n, id: idx }));
+
+    if (state.handFilter !== 'both') {
+      list = list.filter(n => n.h === state.handFilter);
+    }
+    if (state.loopEnabled) {
+      const startBeat = (state.loopStartBar - 1) * song.beatsPerBar;
+      const endBeat = state.loopEndBar * song.beatsPerBar;
+      const looped = list.filter(n => n.t >= startBeat && n.t < endBeat);
+      if (looped.length > 0) list = looped;
+    }
+    return list;
+  }
+
+  function prepareSongState() {
+    const song = getActiveSong();
+    const notes = getFilteredNotes();
+
+    // Group simultaneous notes (chords / two-hand unisons) into steps
+    const groups = [];
+    notes.forEach((note) => {
+      const last = groups[groups.length - 1];
+      if (last && Math.abs(last.t - note.t) < 0.04) {
+        last.notes.push(note);
+      } else {
+        groups.push({ t: note.t, notes: [note] });
+      }
+    });
+
+    state.stepGroups = groups;
+    state.currentStepIdx = 0;
+    state.satisfiedMidisInStep.clear();
+    state.realtimeHitIds.clear();
+    state.currentBeat = groups.length > 0 ? groups[0].t : 0;
+    state.combo = 0;
+    state.hits = 0;
+    state.totalAttempts = 0;
+
+    document.getElementById('songLevelTag').textContent = song.level;
+    document.getElementById('songDescText').textContent = song.desc;
+    updateMetricsUI();
+    refreshKeyLabelsAndGuides();
+  }
+
+  function handleUserNoteOn(midi, velocity = 0.88) {
+    if (midi < MIDI_START || midi > MIDI_END) return;
+    if (state.pressedKeys.has(midi)) return;
+
+    playNoteSound(midi, velocity);
+
+    // Determine hand glow color if key matches a target note
+    let handColor = midi < 60 ? 'L' : 'R';
+    const currentGroup = state.stepGroups[state.currentStepIdx];
+    if (currentGroup) {
+      const targetMatch = currentGroup.notes.find(n => n.m === midi);
+      if (targetMatch) handColor = targetMatch.h;
+    }
+
+    state.pressedKeys.set(midi, handColor);
+
+    // Evaluate against active practice mode
+    if (state.practiceMode === 'step') {
+      evaluateStepInput(midi);
+    } else if (state.practiceMode === 'realtime' && state.isPlaying) {
+      evaluateRealtimeInput(midi);
+    }
+
+    refreshKeyLabelsAndGuides();
+  }
+
+  function handleUserNoteOff(midi) {
+    state.pressedKeys.delete(midi);
+    refreshKeyLabelsAndGuides();
+  }
+
+  function evaluateStepInput(midi) {
+    const group = state.stepGroups[state.currentStepIdx];
+    if (!group) return;
+
+    const targetMidis = group.notes.map(n => n.m);
+    state.totalAttempts++;
+
+    if (targetMidis.includes(midi)) {
+      state.satisfiedMidisInStep.add(midi);
+      state.hits++;
+      state.combo++;
+
+      // Check if all notes in the current step have been pressed
+      const allDone = targetMidis.every(m => state.satisfiedMidisInStep.has(m));
+      if (allDone) {
+        showJudgment('GOOD!', '#38bdf8');
+        state.satisfiedMidisInStep.clear();
+        state.currentStepIdx++;
+
+        if (state.currentStepIdx >= state.stepGroups.length) {
+          // Song or Loop completed
+          if (state.loopEnabled) {
+            state.currentStepIdx = 0;
+            showJudgment('LOOP REPEAT!', '#a78bfa');
+          } else {
+            showJudgment('COMPLETE! お見事です！', '#fbbf24');
+            state.currentStepIdx = 0;
+          }
+        }
+        const nextGroup = state.stepGroups[state.currentStepIdx];
+        if (nextGroup) state.currentBeat = nextGroup.t;
+      }
+    } else {
+      state.combo = 0;
+      showJudgment('光っている鍵盤を押しましょう', '#fb7185');
+    }
+
+    updateMetricsUI();
+  }
+
+  function evaluateRealtimeInput(midi) {
+    const notes = getFilteredNotes();
+    const song = getActiveSong();
+    const beatsPerSec = (song.bpm * state.tempoMult) / 60;
+    const windowBeats = 0.42 * beatsPerSec;
+
+    state.totalAttempts++;
+    let bestNote = null;
+    let bestDiff = Infinity;
+
+    for (const n of notes) {
+      if (state.realtimeHitIds.has(n.id)) continue;
+      if (n.m !== midi) continue;
+      const diff = Math.abs(n.t - state.currentBeat);
+      if (diff <= windowBeats && diff < bestDiff) {
+        bestDiff = diff;
+        bestNote = n;
+      }
+    }
+
+    if (bestNote) {
+      state.realtimeHitIds.add(bestNote.id);
+      state.hits++;
+      state.combo++;
+      if (bestDiff <= windowBeats * 0.45) {
+        showJudgment('PERFECT!', '#34d399');
+      } else {
+        showJudgment('GOOD!', '#38bdf8');
+      }
+    } else {
+      state.combo = 0;
+      showJudgment('MISS', '#f43f5e');
+    }
+    updateMetricsUI();
+  }
+
+  let toastTimer = null;
+  function showJudgment(text, color) {
+    const el = document.getElementById('judgmentToast');
+    el.textContent = text;
+    el.style.color = color;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 750);
+  }
+
+  function updateMetricsUI() {
+    const total = state.stepGroups.length;
+    const cur = Math.min(state.currentStepIdx + 1, total);
+    document.getElementById('metricProgress').textContent = `${total ? cur : 0} / ${total}`;
+    document.getElementById('metricCombo').textContent = String(state.combo);
+    const acc = state.totalAttempts === 0 ? 100 : Math.round((state.hits / state.totalAttempts) * 100);
+    document.getElementById('metricAccuracy').textContent = `${acc}%`;
+  }
+
+  function refreshKeyLabelsAndGuides() {
+    // Identify active target group and upcoming NEXT group
+    let activeNotes = [];
+    let nextNotes = [];
+
+    if (state.practiceMode === 'step') {
+      const curGroup = state.stepGroups[state.currentStepIdx];
+      const nxtGroup = state.stepGroups[state.currentStepIdx + 1];
+      if (curGroup) {
+        activeNotes = curGroup.notes.filter(n => !state.satisfiedMidisInStep.has(n.m));
+      }
+      if (nxtGroup) {
+        nextNotes = nxtGroup.notes;
+      }
+    } else if (state.isPlaying || state.isDemoPlaying) {
+      const notes = getFilteredNotes();
+      activeNotes = notes.filter(n => state.currentBeat >= n.t - 0.08 && state.currentBeat <= n.t + n.d * 0.85);
+      nextNotes = notes.filter(n => n.t > state.currentBeat + 0.1 && n.t <= state.currentBeat + 1.2).slice(0, 2);
+    } else {
+      const curGroup = state.stepGroups[0];
+      if (curGroup) activeNotes = curGroup.notes;
+    }
+
+    updateGuidanceBanner(activeNotes);
+
+    keyElements.forEach((el, midi) => {
+      el.classList.remove('pressed', 'pressed-cold', 'pressed-warm', 'glow-cold', 'glow-warm', 'next-cold', 'next-warm');
+      el.innerHTML = '';
+
+      // Pressed visual
+      if (state.pressedKeys.has(midi)) {
+        const h = state.pressedKeys.get(midi);
+        el.classList.add('pressed', h === 'L' ? 'pressed-cold' : 'pressed-warm');
+      }
+
+      // Active target guide
+      const target = activeNotes.find(n => n.m === midi);
+      if (target) {
+        el.classList.add(target.h === 'L' ? 'glow-cold' : 'glow-warm');
+        const badge = document.createElement('div');
+        badge.className = `finger-badge ${target.h === 'L' ? 'cold' : 'warm'}`;
+        badge.textContent = `${target.h}${target.f}`;
+        el.appendChild(badge);
+      } else {
+        // Predictive NEXT pre-glow
+        const upcoming = nextNotes.find(n => n.m === midi);
+        if (upcoming) {
+          el.classList.add(upcoming.h === 'L' ? 'next-cold' : 'next-warm');
+          const nextTag = document.createElement('div');
+          nextTag.className = 'next-tag';
+          nextTag.textContent = `次:${upcoming.f}`;
+          el.appendChild(nextTag);
+        }
+      }
+
+      // Note name label
+      if (state.showNoteNames) {
+        const lbl = midiToLabel(midi);
+        const noteSpan = document.createElement('div');
+        noteSpan.className = 'key-label-note';
+        noteSpan.textContent = isBlackKey(midi) ? lbl.shortEn : lbl.ja;
+        el.appendChild(noteSpan);
+      }
+
+      // PC Keyboard mapping hint
+      if (state.showPcKeys && MIDI_TO_PC_KEY[midi]) {
+        const pcSpan = document.createElement('div');
+        pcSpan.className = 'key-label-pc';
+        pcSpan.textContent = MIDI_TO_PC_KEY[midi];
+        el.appendChild(pcSpan);
+      }
+    });
+  }
+
+  function updateGuidanceBanner(activeNotes) {
+    const badgeEl = document.getElementById('guideHandBadge');
+    const textEl = document.getElementById('guideMainText');
+
+    if (!activeNotes || activeNotes.length === 0) {
+      badgeEl.className = 'badge-hand badge-warm';
+      badgeEl.textContent = '待機中';
+      textEl.textContent = '任意の鍵盤を押して音色を確かめられます';
+      return;
+    }
+
+    const hasL = activeNotes.some(n => n.h === 'L');
+    const hasR = activeNotes.some(n => n.h === 'R');
+
+    if (hasL && hasR) {
+      badgeEl.className = 'badge-hand badge-warm';
+      badgeEl.textContent = '両手同時 (L+R)';
+    } else if (hasL) {
+      badgeEl.className = 'badge-hand badge-cold';
+      badgeEl.textContent = '左手 (寒色レインボー)';
+    } else {
+      badgeEl.className = 'badge-hand badge-warm';
+      badgeEl.textContent = '右手 (暖色レインボー)';
+    }
+
+    const parts = activeNotes.map(n => {
+      const lbl = midiToLabel(n.m);
+      const handName = n.h === 'L' ? '左手' : '右手';
+      return `${handName} ${n.f}番指「${lbl.ja} (${lbl.en})」`;
+    });
+    textEl.textContent = `次は ${parts.join(' ＋ ')} を押しましょう`;
+  }
+
+  /* =========================================================================
+     9. WATERFALL CRYSTAL CANVAS & REAL-TIME SPECTRUM VISUALIZER
+     ========================================================================= */
+  const canvas = document.getElementById('waterfallCanvas');
+  const ctx = canvas.getContext('2d');
+  let demoTriggeredIds = new Set();
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function getKeyCenterXAndWidth(midi) {
+    const keyEl = keyElements.get(midi);
+    const bedRect = pianoBed.getBoundingClientRect();
+    if (!keyEl || bedRect.width === 0) return { x: 0, w: 16 };
+    const kRect = keyEl.getBoundingClientRect();
+    return {
+      x: kRect.left - bedRect.left,
+      w: kRect.width
+    };
+  }
+
+  function renderLoop(timestamp) {
+    if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+    const dtSec = Math.min(0.1, (timestamp - state.lastFrameTime) / 1000);
+    state.lastFrameTime = timestamp;
+
+    const song = getActiveSong();
+    const notes = getFilteredNotes();
+
+    // Advance beat in Realtime or Demo Listen mode
+    if (state.isDemoPlaying || (state.isPlaying && state.practiceMode === 'realtime')) {
+      const beatsPerSec = (song.bpm * state.tempoMult) / 60;
+      const prevBeat = state.currentBeat;
+      state.currentBeat += dtSec * beatsPerSec;
+
+      // Demo auto-play audio
+      if (state.isDemoPlaying) {
+        notes.forEach(n => {
+          if (!demoTriggeredIds.has(n.id) && state.currentBeat >= n.t && prevBeat <= n.t + 0.15) {
+            demoTriggeredIds.add(n.id);
+            playNoteSound(n.m, 0.8, Math.max(0.45, n.d / beatsPerSec));
+          }
+        });
+      }
+
+      // Sync step index for progress display
+      const idx = state.stepGroups.findIndex(g => g.t >= state.currentBeat - 0.1);
+      if (idx !== -1 && idx !== state.currentStepIdx) {
+        state.currentStepIdx = idx;
+        updateMetricsUI();
+      }
+
+      const maxBeat = notes.length > 0 ? Math.max(...notes.map(n => n.t + n.d)) + 1 : 8;
+      const minBeat = notes.length > 0 ? Math.min(...notes.map(n => n.t)) : 0;
+
+      if (state.currentBeat > maxBeat) {
+        if (state.loopEnabled || state.isDemoPlaying) {
+          state.currentBeat = minBeat;
+          demoTriggeredIds.clear();
+          state.realtimeHitIds.clear();
+        } else {
+          stopPlayback();
+          showJudgment('演奏終了！お疲れさまでした', '#fbbf24');
+        }
+      }
+      refreshKeyLabelsAndGuides();
+    }
+
+    drawWaterfallCanvas(notes, timestamp / 1000);
+    requestAnimationFrame(renderLoop);
+  }
+
+  function drawWaterfallCanvas(notes, timeSec) {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Subtle background frequency spectrum wave
+    if (analyser) {
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(bins);
+      const barW = w / bins.length;
+      for (let i = 0; i < bins.length; i++) {
+        const val = bins[i] / 255;
+        if (val < 0.02) continue;
+        const barH = val * h * 0.48;
+        ctx.fillStyle = i < bins.length / 2
+          ? `rgba(56, 189, 248, ${val * 0.22})`
+          : `rgba(251, 113, 133, ${val * 0.22})`;
+        ctx.fillRect(i * barW, h - barH, barW - 1, barH);
+      }
+    }
+
+    // 2. Vertical subtle lane guides aligned with keys
+    keyElements.forEach((el, midi) => {
+      if (!isBlackKey(midi)) {
+        const { x, w: kw } = getKeyCenterXAndWidth(midi);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.beginPath();
+        ctx.moveTo(x + kw, 0);
+        ctx.lineTo(x + kw, h);
+        ctx.stroke();
+      }
+    });
+
+    // 3. Hit Line at bottom of waterfall
+    const hitY = h - 10;
+    const lineGrad = ctx.createLinearGradient(0, 0, w, 0);
+    lineGrad.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+    lineGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.45)');
+    lineGrad.addColorStop(1, 'rgba(251, 113, 133, 0.55)');
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, hitY);
+    ctx.lineTo(w, hitY);
+    ctx.stroke();
+
+    // 4. Falling Crystal Rainbow Bars
+    const pxPerBeat = 54;
+    const lookAheadBeats = h / pxPerBeat + 1.5;
+
+    notes.forEach((n) => {
+      const relStart = n.t - state.currentBeat;
+      const relEnd = relStart + n.d;
+      if (relEnd < -0.5 || relStart > lookAheadBeats) return;
+
+      const { x, w: kw } = getKeyCenterXAndWidth(n.m);
+      const barTop = hitY - relEnd * pxPerBeat;
+      const barBottom = hitY - relStart * pxPerBeat;
+      const barHeight = Math.max(16, barBottom - barTop - 3);
+      const pad = isBlackKey(n.m) ? 1 : 3;
+
+      const grad = ctx.createLinearGradient(x, barTop, x + kw, barBottom);
+      const shift = (timeSec * 0.4) % 1;
+
+      if (n.h === 'L') {
+        // Cold Rainbow Aurora
+        grad.addColorStop(0, '#22d3ee');
+        grad.addColorStop(Math.min(0.95, 0.35 + shift * 0.25), '#3b82f6');
+        grad.addColorStop(1, '#a855f7');
+      } else {
+        // Warm Rainbow Sunset
+        grad.addColorStop(0, '#facc15');
+        grad.addColorStop(Math.min(0.95, 0.4 + shift * 0.25), '#f97316');
+        grad.addColorStop(1, '#f43f5e');
+      }
+
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.shadowColor = n.h === 'L' ? 'rgba(56, 189, 248, 0.6)' : 'rgba(251, 113, 133, 0.6)';
+      ctx.shadowBlur = 10;
+
+      roundRect(ctx, x + pad, barTop, Math.max(8, kw - pad * 2), barHeight, 6);
+      ctx.fill();
+
+      // Crystal inner shine & finger number inside falling bar
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${n.h}${n.f}`, x + kw / 2, barBottom - 5);
+      ctx.restore();
+    });
+  }
+
+  function roundRect(c, x, y, width, height, radius) {
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.lineTo(x + width - radius, y);
+    c.quadraticCurveTo(x + width, y, x + width, y + radius);
+    c.lineTo(x + width, y + height - radius);
+    c.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    c.lineTo(x + radius, y + height);
+    c.quadraticCurveTo(x, y + height, x, y + height - radius);
+    c.lineTo(x, y + radius);
+    c.quadraticCurveTo(x, y, x + radius, y);
+    c.closePath();
+  }
+
+  /* =========================================================================
+     10. TRANSPORT CONTROLS, KEYBOARD EVENTS & WEB MIDI API
+     ========================================================================= */
+  function startPlayback() {
+    initAudio();
+    state.isDemoPlaying = false;
+    state.isPlaying = true;
+    updateTransportButtons();
+    refreshKeyLabelsAndGuides();
+  }
+
+  function stopPlayback() {
+    state.isPlaying = false;
+    state.isDemoPlaying = false;
+    updateTransportButtons();
+    refreshKeyLabelsAndGuides();
+  }
+
+  function updateTransportButtons() {
+    const playBtn = document.getElementById('btnPlayPause');
+    const demoBtn = document.getElementById('btnDemoListen');
+
+    if (state.isPlaying) {
+      playBtn.textContent = '⏸ 一時停止';
+      playBtn.classList.add('playing');
+    } else {
+      playBtn.textContent = '▶ 練習スタート';
+      playBtn.classList.remove('playing');
+    }
+
+    if (state.isDemoPlaying) {
+      demoBtn.textContent = '■ お手本停止';
+      demoBtn.classList.add('warm-toggle');
+    } else {
+      demoBtn.textContent = '♪ お手本';
+      demoBtn.classList.remove('warm-toggle');
+    }
+  }
+
+  // UI Event Bindings
+  document.getElementById('songSelect').addEventListener('change', (e) => {
+    stopPlayback();
+    state.currentSongKey = e.target.value;
+    prepareSongState();
+  });
+
+  document.getElementById('btnPlayPause').addEventListener('click', () => {
+    if (state.isPlaying) stopPlayback();
+    else startPlayback();
+  });
+
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    stopPlayback();
+    prepareSongState();
+  });
+
+  document.getElementById('btnDemoListen').addEventListener('click', () => {
+    initAudio();
+    if (state.isDemoPlaying) {
+      stopPlayback();
+    } else {
+      state.isPlaying = false;
+      state.isDemoPlaying = true;
+      demoTriggeredIds.clear();
+      const notes = getFilteredNotes();
+      state.currentBeat = notes.length > 0 ? Math.min(...notes.map(n => n.t)) : 0;
+      updateTransportButtons();
+      refreshKeyLabelsAndGuides();
+    }
+  });
+
+  document.getElementById('modeStepBtn').addEventListener('click', () => {
+    state.practiceMode = 'step';
+    document.getElementById('modeStepBtn').classList.add('active-toggle');
+    document.getElementById('modeRealtimeBtn').classList.remove('active-toggle');
+    prepareSongState();
+  });
+
+  document.getElementById('modeRealtimeBtn').addEventListener('click', () => {
+    state.practiceMode = 'realtime';
+    document.getElementById('modeRealtimeBtn').classList.add('active-toggle');
+    document.getElementById('modeStepBtn').classList.remove('active-toggle');
+    prepareSongState();
+  });
+
+  ['both', 'R', 'L'].forEach((hMode) => {
+    const btnId = hMode === 'both' ? 'handBothBtn' : hMode === 'R' ? 'handRightBtn' : 'handLeftBtn';
+    document.getElementById(btnId).addEventListener('click', () => {
+      state.handFilter = hMode;
+      document.getElementById('handBothBtn').classList.toggle('active-toggle', hMode === 'both');
+      document.getElementById('handRightBtn').classList.toggle('warm-toggle', hMode === 'R');
+      document.getElementById('handLeftBtn').classList.toggle('active-toggle', hMode === 'L');
+      prepareSongState();
+    });
+  });
+
+  document.getElementById('btnLoopToggle').addEventListener('click', (e) => {
+    state.loopEnabled = !state.loopEnabled;
+    state.loopStartBar = Math.max(1, parseInt(document.getElementById('loopStartBar').value, 10) || 1);
+    state.loopEndBar = Math.max(state.loopStartBar, parseInt(document.getElementById('loopEndBar').value, 10) || 8);
+    e.target.textContent = state.loopEnabled ? 'ON' : 'OFF';
+    e.target.classList.toggle('active-toggle', state.loopEnabled);
+    prepareSongState();
+  });
+
+  document.getElementById('presetSelect').addEventListener('change', (e) => {
+    state.preset = e.target.value;
+    initAudio();
+  });
+
+  document.getElementById('tempoSlider').addEventListener('input', (e) => {
+    state.tempoMult = parseFloat(e.target.value);
+    document.getElementById('tempoVal').textContent = `${state.tempoMult.toFixed(2)}x`;
+  });
+
+  document.getElementById('reverbSlider').addEventListener('input', (e) => {
+    state.reverbLevel = parseFloat(e.target.value);
+    document.getElementById('reverbVal').textContent = `${Math.round(state.reverbLevel * 100)}%`;
+    updateReverbMix();
+  });
+
+  document.getElementById('btnToggleNoteNames').addEventListener('click', (e) => {
+    state.showNoteNames = !state.showNoteNames;
+    e.target.classList.toggle('active-toggle', state.showNoteNames);
+    refreshKeyLabelsAndGuides();
+  });
+
+  document.getElementById('btnTogglePcKeys').addEventListener('click', (e) => {
+    state.showPcKeys = !state.showPcKeys;
+    e.target.classList.toggle('active-toggle', state.showPcKeys);
+    refreshKeyLabelsAndGuides();
+  });
+
+  // MusicXML Import & Export
+  const xmlInput = document.getElementById('xmlFileInput');
+  document.getElementById('btnImportXml').addEventListener('click', () => xmlInput.click());
+  xmlInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = parseMusicXML(String(ev.target.result));
+        state.customSong = parsed;
+        const select = document.getElementById('songSelect');
+        let customOpt = select.querySelector('option[value="custom"]');
+        if (!customOpt) {
+          customOpt = document.createElement('option');
+          customOpt.value = 'custom';
+          select.prepend(customOpt);
+        }
+        customOpt.textContent = `【XML読込】${parsed.title}`;
+        select.value = 'custom';
+        state.currentSongKey = 'custom';
+        stopPlayback();
+        prepareSongState();
+        showJudgment('MusicXML 読み込み完了！', '#38bdf8');
+      } catch (err) {
+        showJudgment(err.message || 'XML読込エラー', '#f43f5e');
+      }
+      xmlInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnExportXml').addEventListener('click', () => {
+    exportCurrentSongToMusicXML();
+    showJudgment('MusicXMLを保存しました', '#38bdf8');
+  });
+
+  // Audio Recording & WAV Export
+  const recBtn = document.getElementById('btnRecordToggle');
+  const wavBtn = document.getElementById('btnDownloadWav');
+  recBtn.addEventListener('click', () => {
+    initAudio();
+    if (!state.isRecording) {
+      state.recordedBuffers = [];
+      state.recordedLength = 0;
+      state.isRecording = true;
+      recBtn.textContent = '■ 録音停止';
+      recBtn.classList.add('rec-active');
+      wavBtn.disabled = true;
+      showJudgment('録音を開始しました', '#f43f5e');
+    } else {
+      state.isRecording = false;
+      recBtn.textContent = '● 演奏を録音';
+      recBtn.classList.remove('rec-active');
+      wavBtn.disabled = state.recordedLength === 0;
+      showJudgment('録音完了！WAV書き出し可能です', '#34d399');
+    }
+  });
+
+  wavBtn.addEventListener('click', () => {
+    exportRecordedWav();
+    showJudgment('WAVファイルを書き出しました', '#38bdf8');
+  });
+
+  // Computer QWERTY Keyboard Listeners
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const key = e.key.toLowerCase();
+    if (key in PC_KEY_TO_MIDI) {
+      e.preventDefault();
+      handleUserNoteOn(PC_KEY_TO_MIDI[key], 0.85);
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    const key = e.key.toLowerCase();
+    if (key in PC_KEY_TO_MIDI) {
+      handleUserNoteOff(PC_KEY_TO_MIDI[key]);
+    }
+  });
+
+  // Web MIDI API Auto-Detection
+  function initWebMIDI() {
+    if (!navigator.requestMIDIAccess) return;
+    navigator.requestMIDIAccess().then((midiAccess) => {
+      const updateDevices = () => {
+        const inputs = Array.from(midiAccess.inputs.values());
+        const badge = document.getElementById('midiStatusBadge');
+        if (inputs.length > 0) {
+          badge.textContent = `MIDI接続中: ${inputs[0].name || '外部キーボード'}`;
+          badge.classList.add('connected');
+          inputs.forEach(input => {
+            input.onmidimessage = (msg) => {
+              const [status, note, velocity] = msg.data;
+              const cmd = status & 0xf0;
+              if (cmd === 0x90 && velocity > 0) {
+                handleUserNoteOn(note, velocity / 127);
+              } else if (cmd === 0x80 || (cmd === 0x90 && velocity === 0)) {
+                handleUserNoteOff(note);
+              }
+            };
+          });
+        } else {
+          badge.textContent = 'MIDI：未接続（自動検出対応）';
+          badge.classList.remove('connected');
+        }
+      };
+      updateDevices();
+      midiAccess.onstatechange = updateDevices;
+    }).catch(() => {
+      // Silently ignore if browser blocks MIDI permissions
+    });
+  }
+
+  /* =========================================================================
+     11. INITIALIZATION
+     ========================================================================= */
+  window.addEventListener('load', () => {
+    buildCrystalKeyboard();
+    prepareSongState();
+    resizeCanvas();
+    initWebMIDI();
+    requestAnimationFrame(renderLoop);
+  });
+})();
+</script>
+</body>
+</html>
