@@ -689,6 +689,7 @@
       height: 145px;
     }
   }
+#csPanel{background:radial-gradient(ellipse at 50% 35%,#233955,#080e1c 75%);padding:8px 12px 12px;border-bottom:1px solid #839fc34d;color:#dceaff;overflow:hidden}#csPanel[hidden]{display:none}.cs-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 12px;background:#101b2c;color:#c5d9ef;font-size:12px}.cs-toolbar button,#csMode{background:#243650;color:#e3efff;border:1px solid #7796bc88;border-radius:6px;padding:6px 10px}.cs-heading{letter-spacing:2px;font-size:13px}.cs-stage{perspective:1000px;padding:10px 12px 20px}.cs-glass{transform:rotateX(15deg) rotateY(-5deg) rotateZ(-1deg);background:linear-gradient(135deg,#d8efff20,#829bc409 45%,#bba9ff20);border:1px solid #c3ddff55;border-radius:13px;box-shadow:0 16px 22px #0009,inset 0 0 20px #b6d8ff12;transition:transform .3s}.cs-flat .cs-glass{transform:none}.cs-glass svg{display:block;width:100%;height:auto;max-height:260px}.cs-note{--glow:#ff91ca;opacity:.75}.cs-note[data-hand=L]{--glow:#61d9ff}.cs-note.cs-lit{opacity:1;filter:drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 8px var(--glow))}.cs-lit .cs-head{fill:var(--glow);stroke:white}.cs-next{opacity:1;filter:drop-shadow(0 0 3px var(--glow))}.cs-next .cs-head{stroke:var(--glow);stroke-width:2.5}.cs-footer{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#b5cbe4}.cs-toolbar #csPage{flex:1}.cs-flat .cs-stage{padding:4px}@media(prefers-reduced-motion:reduce){.cs-glass{transition:none}}
 </style>
 </head>
 <body>
@@ -847,6 +848,8 @@
       </div>
     </div>
 
+    <div class="cs-toolbar"><span class="cs-heading">CRYSTAL SCORE 3D</span><span id="csPage"></span><button id="csMode" type="button">2D 表示</button><button id="csToggle" type="button">楽譜を隠す</button></div>
+    <section id="csPanel"><div class="cs-stage"><div class="cs-glass"><svg id="csSvg" viewBox="0 0 800 260" role="img" aria-label="演奏連動クリスタル楽譜"></svg></div></div><div class="cs-footer"><span>右手：ピンク ／ 左手：ブルー</span><span id="csStatus"></span></div></section>
     <div class="canvas-wrapper">
       <canvas id="waterfallCanvas"></canvas>
       <div id="judgmentToast" class="judgment-toast">PERFECT!</div>
@@ -1664,6 +1667,7 @@
   }
 
   function prepareSongState() {
+    csReset();
     const song = getActiveSong();
     const notes = getFilteredNotes();
 
@@ -1732,6 +1736,8 @@
     state.totalAttempts++;
 
     if (targetMidis.includes(midi)) {
+      if(cs.complete){cs.hits.clear();cs.complete=false;}
+      group.notes.filter(n=>n.m===midi).forEach(n=>cs.hits.add(n.id));
       state.satisfiedMidisInStep.add(midi);
       state.hits++;
       state.combo++;
@@ -1747,8 +1753,10 @@
           // Song or Loop completed
           if (state.loopEnabled) {
             state.currentStepIdx = 0;
+            cs.hits.clear();
             showJudgment('LOOP REPEAT!', '#a78bfa');
           } else {
+            cs.complete=true;
             showJudgment('COMPLETE! お見事です！', '#fbbf24');
             state.currentStepIdx = 0;
           }
@@ -2000,6 +2008,7 @@
       refreshKeyLabelsAndGuides();
     }
 
+    csUpdate();
     drawWaterfallCanvas(notes, timestamp / 1000);
     requestAnimationFrame(renderLoop);
   }
@@ -2364,6 +2373,47 @@
   /* =========================================================================
      11. INITIALIZATION
      ========================================================================= */
+  // Crystal score: independent visual layer, no audio routing changes.
+  const cs = { hits:new Set(), notes:[], page:-1, nodes:new Map(), signature:'', complete:false, demo:false };
+  const csSvg = document.getElementById('csSvg');
+  const csNS='http://www.w3.org/2000/svg';
+  function csEl(tag,attrs,parent=csSvg){const e=document.createElementNS(csNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
+  function csReset(){cs.hits.clear();cs.complete=false;cs.page=-1;cs.signature='';}
+  function csPitch(m){const pc=m%12;return {step:Math.floor(m/12)*7+[0,0,1,1,2,3,3,4,4,5,5,6][pc],sharp:[1,3,6,8,10].includes(pc)};}
+  function csDraw(page,notes,song){
+    csSvg.replaceChildren();cs.nodes.clear();cs.page=page;
+    const defs=csEl('defs',{});const grad=csEl('linearGradient',{id:'csGem',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},defs);
+    [['0%','#ffffff'],['35%','#b5d6f5'],['55%','#455b85'],['80%','#c9b8ef'],['100%','#7187aa']].forEach(([offset,color])=>csEl('stop',{offset,'stop-color':color},grad));
+    const bar=song.beatsPerBar||4, start=page*bar*2, end=start+bar*2;
+    const label=(x,y,s,size=13)=>{const e=csEl('text',{x,y,fill:'#b7cce7','font-size':size});e.textContent=s;return e;};
+    for(const base of [100,210])for(let i=0;i<5;i++)csEl('line',{x1:26,x2:774,y1:base-i*12,y2:base-i*12,stroke:'#a6c9ee','stroke-opacity':'.66','stroke-width':'1.2'});
+    label(30,96,'𝄞',48);label(30,203,'𝄢',39);
+    for(let i=0;i<=2;i++){const x=80+i*340;csEl('line',{x1:x,x2:x,y1:52,y2:210,stroke:'#9bb9d8','stroke-opacity':'.55'});if(i<2)label(x+8,27,String(page*2+i+1));}
+    const visible=notes.filter(n=>n.t>=start-1e-6&&n.t<end-1e-6);
+    const slots=[...new Set(visible.map(n=>n.t))].sort((a,b)=>a-b);
+    for(const n of visible){const p=csPitch(n.m), base=n.h==='L'?210:100, ref=csPitch(n.h==='L'?43:64).step;const y=base-(p.step-ref)*6;const x=100+(n.t-start)/(bar*2)*650;const g=csEl('g',{'class':'cs-note','data-hand':n.h},csSvg);cs.nodes.set(n.id,g);
+      for(let ly=base+12;ly<=y+1;ly+=12)csEl('line',{x1:x-12,x2:x+12,y1:ly,y2:ly,stroke:'#a6c9ee'},g);
+      for(let ly=base-60;ly>=y-1;ly-=12)csEl('line',{x1:x-12,x2:x+12,y1:ly,y2:ly,stroke:'#a6c9ee'},g);
+      if(p.sharp){const a=csEl('text',{x:x-19,y:y+5,fill:'#c5d9ee','font-size':15},g);a.textContent='♯';}
+      const hollow=n.d>=2;csEl('ellipse',{cx:x,cy:y,rx:8,ry:5.3,transform:`rotate(-20 ${x} ${y})`,fill:hollow?'#17253d':'url(#csGem)',stroke:'#d5eaff','stroke-width':hollow?2:1,class:'cs-head'},g);
+      if(n.d<4){const up=y>=base-24, sx=x+(up?7:-7), ey=y+(up?-32:32);csEl('line',{x1:sx,x2:sx,y1:y,y2:ey,stroke:'#d2e5ff','stroke-width':1.7},g);for(let k=0;k<(n.d<=.25?2:n.d<=.5?1:0);k++)csEl('path',{d:`M${sx} ${ey+(up?1:-1)*k*7} q 13 ${up?9:-9} 7 ${up?19:-19}`,fill:'none',stroke:'#d2e5ff','stroke-width':2},g);}
+      if(n.f){const f=csEl('text',{x,y:y+(n.h==='L'?19:-13),'text-anchor':'middle',fill:'#a7bdd9','font-size':10},g);f.textContent=n.f;}
+    }
+    document.getElementById('csPage').textContent=`${page*2+1}–${page*2+2} 小節 · ${song.title}`;
+  }
+  function csUpdate(){if(document.getElementById('csPanel').hidden)return;const song=getActiveSong(),notes=getFilteredNotes();const bar=song.beatsPerBar||4;
+    const demo=state.isDemoPlaying;if(demo!==cs.demo){cs.demo=demo;cs.page=-1;}
+    const beat=cs.complete&&!demo&&state.practiceMode==='step'?Math.max(0,...notes.map(n=>n.t)):state.currentBeat;
+    const page=Math.max(0,Math.floor((beat+1e-6)/(bar*2)));const signature=state.currentSongKey+'|'+state.handFilter+'|'+state.loopEnabled+'|'+state.loopStartBar+'|'+state.loopEndBar;
+    if(cs.page!==page||cs.signature!==signature){cs.signature=signature;csDraw(page,notes,song);}
+    const hits=demo?demoTriggeredIds:state.practiceMode==='realtime'?state.realtimeHitIds:cs.hits;
+    const next=state.stepGroups[state.currentStepIdx];const nextIds=new Set(!cs.complete&&next?next.notes.map(n=>n.id):[]);
+    for(const [id,g] of cs.nodes){g.classList.toggle('cs-lit',hits.has(id));g.classList.toggle('cs-next',!hits.has(id)&&nextIds.has(id));}
+    document.getElementById('csStatus').textContent=cs.complete&&!demo?'演奏完了 · 光の楽譜':`${hits.size} / ${notes.length} 音符`;
+  }
+  document.getElementById('csMode').addEventListener('click',()=>{const p=document.getElementById('csPanel');p.classList.toggle('cs-flat');document.getElementById('csMode').textContent=p.classList.contains('cs-flat')?'3D 表示':'2D 表示';});
+  document.getElementById('csToggle').addEventListener('click',()=>{const p=document.getElementById('csPanel');p.hidden=!p.hidden;document.getElementById('csToggle').textContent=p.hidden?'楽譜を表示':'楽譜を隠す';if(!p.hidden)csUpdate();});
+
   window.addEventListener('load', () => {
     buildCrystalKeyboard();
     prepareSongState();
